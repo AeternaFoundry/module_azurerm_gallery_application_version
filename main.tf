@@ -31,5 +31,15 @@ resource "azurerm_gallery_application_version" "gallery_application_versions" {
       storage_account_type   = target_region.value.storage_account_type
     }
   }
+
+  dynamic "timeouts" {
+    for_each = each.value.timeouts != null ? [each.value.timeouts] : []
+    content {
+      create = timeouts.value.create
+      delete = timeouts.value.delete
+      read   = timeouts.value.read
+      update = timeouts.value.update
+    }
+  }
 }
 
