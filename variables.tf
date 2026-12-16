@@ -77,7 +77,23 @@ EOT
         (contains(["latest", "recent"], v.name)) || (can(regex("^([0-9]{1,10}\\.[0-9]{1,10}\\.[0-9]{1,10})$", v.name)))
       )
     ])
-    error_message = "any of: must be one of: latest, recent; expected to be in the format `1.2.3`, `latest`, or `recent`"
+    error_message = "any of: must be one of: \"latest\", \"recent\"; expected to be in the format `1.2.3`, `latest`, or `recent`"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.gallery_application_versions : (
+        can(regex("^(/[^/]+/[^/]+)+$", v.gallery_application_id))
+      )
+    ])
+    error_message = "must be a valid Azure resource ID"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.gallery_application_versions : (
+        length(trimspace(v.location)) > 0
+      )
+    ])
+    error_message = "must not be empty"
   }
   validation {
     condition = alltrue([
@@ -122,6 +138,14 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.gallery_application_versions : (
+        alltrue([for item in v.target_region : (length(trimspace(item.name)) > 0)])
+      )
+    ])
+    error_message = "must not be empty"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.gallery_application_versions : (
         alltrue([for item in v.target_region : (item.regional_replica_count >= 1 && item.regional_replica_count <= 10)])
       )
     ])
@@ -133,7 +157,7 @@ EOT
         alltrue([for item in v.target_region : (item.storage_account_type == null || (contains(["Premium_LRS", "Standard_LRS", "Standard_ZRS"], item.storage_account_type)))])
       )
     ])
-    error_message = "must be one of: Premium_LRS, Standard_LRS, Standard_ZRS"
+    error_message = "must be one of: \"Premium_LRS\", \"Standard_LRS\", \"Standard_ZRS\""
   }
   validation {
     condition = alltrue([
@@ -143,6 +167,6 @@ EOT
     ])
     error_message = "[from tags.Validate: invalid when len(value) > 50]"
   }
-  # Note: 10 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
+  # Note: 6 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
